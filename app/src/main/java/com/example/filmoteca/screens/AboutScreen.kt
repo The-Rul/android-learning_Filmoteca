@@ -25,6 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.filmoteca.R
 import androidx.navigation.NavHostController
+import androidx.compose.material3.Scaffold
+import com.example.filmoteca.common.FilmotecaTopAppBar
+
 
 
 @Composable
@@ -34,64 +37,78 @@ fun AboutScreen(navController: NavHostController) {
     val notImplementedMessage = stringResource(R.string.not_implemented)
     val emailSubject = stringResource(R.string.support_email_subject)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.created_by),
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Image(
-            painter = painterResource(id = R.drawable.perfil),
-            contentDescription = stringResource(R.string.profile_image_description),
-            modifier = Modifier.height(90.dp)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = {
-                    abrirPaginaWeb(
-                        url = "https://www.google.es",
-                        context = context
-                    )
-                },
-                modifier = Modifier.width(150.dp)
-            ) {
-                Text(text = stringResource(R.string.go_to_website))
-            }
-
-            Button(
-                onClick = {
-                    mandarEmail(
-                        context = context,
-                        email = "eagullof@campusdigitalfp.es",
-                        asunto = emailSubject
-                    )
-                },
-                modifier = Modifier.width(150.dp)
-            ) {
-                Text(text = stringResource(R.string.get_support))
-            }
-        }
-        Row {
-            Button(
-                onClick = {
+    Scaffold(
+        topBar = {
+            FilmotecaTopAppBar(
+                title = stringResource(R.string.app_name),
+                canNavigateBack = true,
+                onBackClick = {
                     navController.popBackStack()
-                },
-                modifier = Modifier.width(150.dp)
+                }
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = stringResource(R.string.created_by),
+                style = MaterialTheme.typography.bodyLarge
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Image(
+                painter = painterResource(id = R.drawable.perfil),
+                contentDescription = stringResource(R.string.profile_image_description),
+                modifier = Modifier.height(90.dp)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(text = stringResource(R.string.back))
+                Button(
+                    onClick = {
+                        abrirPaginaWeb(
+                            url = "https://www.google.es",
+                            context = context
+                        )
+                    },
+                    modifier = Modifier.width(150.dp)
+                ) {
+                    Text(text = stringResource(R.string.go_to_website))
+                }
+
+                Button(
+                    onClick = {
+                        mandarEmail(
+                            context = context,
+                            email = "eagullof@campusdigitalfp.es",
+                            asunto = emailSubject
+                        )
+                    },
+                    modifier = Modifier.width(150.dp)
+                ) {
+                    Text(text = stringResource(R.string.get_support))
+                }
+            }
+
+            Row {
+                Button(
+                    onClick = {
+                        navController.popBackStack()
+                    },
+                    modifier = Modifier.width(150.dp)
+                ) {
+                    Text(text = stringResource(R.string.back))
+                }
             }
         }
     }
