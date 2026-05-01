@@ -1,5 +1,6 @@
 package com.example.filmoteca.screens
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,9 @@ fun FilmEditScreen(navController: NavHostController) {
 
         Button(
             onClick = {
+                navController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.set("edit_result", Activity.RESULT_OK)
                 navController.popBackStack()
             },
             modifier = Modifier.width(150.dp)
@@ -45,6 +49,9 @@ fun FilmEditScreen(navController: NavHostController) {
 
         Button(
             onClick = {
+                navController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.set("edit_result", Activity.RESULT_CANCELED)
                 navController.popBackStack()
             },
             modifier = Modifier.width(150.dp)

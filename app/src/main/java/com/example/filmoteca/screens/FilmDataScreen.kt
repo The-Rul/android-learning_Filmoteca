@@ -1,5 +1,6 @@
 package com.example.filmoteca.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,9 +16,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import android.app.Activity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 
 @Composable
 fun FilmDataScreen(navController: NavHostController, filmName: String) {
+
+    //Traer estado de editScreen
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+
+    val editResult by savedStateHandle
+        ?.getLiveData<Int>("edit_result")
+        ?.observeAsState(initial = null)
+        ?: remember { mutableStateOf<Int?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -32,9 +47,25 @@ fun FilmDataScreen(navController: NavHostController, filmName: String) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
+        editResult?.let { result ->
+            val resultMessage = when(result) {
+                Activity.RESULT_OK -> "Editada correctamente"
+                Activity.RESULT_CANCELED -> "Edición cancelada"
+                else -> ""
+            }
+
+            if (resultMessage.isNotEmpty()){
+                Text (
+                    text = resultMessage,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+
         Button(
             onClick = {
-                navController.navigate("data/PeliculaRelacionada")
+                navController.navigate("data/Pelicula Relacionada")
             },
             modifier = Modifier.width(220.dp)
         ) {
