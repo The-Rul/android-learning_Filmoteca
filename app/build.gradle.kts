@@ -40,6 +40,9 @@ android {
 }
 
 dependencies {
+    //Added implementations by Raul
+    implementation("androidx.navigation:navigation-compose:2.9.8")
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)

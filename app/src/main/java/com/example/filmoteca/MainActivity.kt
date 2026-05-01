@@ -29,6 +29,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import android.content.Intent
 import android.net.Uri
+import com.example.filmoteca.navigation.Navigation
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,103 +38,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FilmotecaTheme {
-                AboutScreen()
+                Navigation()
             }
         }
     }
-}
-
-@Composable
-fun AboutScreen() {
-    val context = LocalContext.current
-    // Vals. for messages
-    val notImplementedMessage = stringResource(R.string.not_implemented)
-    val emailSubject = stringResource(R.string.support_email_subject)
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = stringResource(R.string.created_by),
-            style = MaterialTheme.typography.bodyLarge
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Image(
-            painter = painterResource(id = R.drawable.perfil),
-            contentDescription = stringResource(R.string.profile_image_description),
-            modifier = Modifier.height(90.dp)
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Button(
-                onClick = {
-                    abrirPaginaWeb(
-                        url = "https://www.google.es",
-                        context = context
-                    )
-                },
-                modifier = Modifier.width(150.dp)
-            ) {
-                Text(text = stringResource(R.string.go_to_website))
-            }
-
-            Button(
-                onClick = {
-                    mandarEmail(
-                        context = context,
-                        email = "eagullof@campusdigitalfp.es",
-                        asunto = emailSubject
-                    )
-                },
-                modifier = Modifier.width(150.dp)
-            ) {
-                Text(text = stringResource(R.string.get_support))
-            }
-        }
-        Row {
-            Button(
-                onClick = {
-                    showToast(context, mensaje = notImplementedMessage)
-                },
-                modifier = Modifier.width(150.dp)
-            ) {
-                Text(text = stringResource(R.string.back))
-            }
-        }
-    }
-}
-
-fun abrirPaginaWeb(url: String, context: Context) {
-    val intent = Intent(Intent.ACTION_VIEW).apply {
-        data = Uri.parse(url)
-    }
-
-    context.startActivity(intent)
-}
-
-fun mandarEmail(context: Context, email: String, asunto: String) {
-    val intent = Intent(Intent.ACTION_SENDTO).apply {
-        data = Uri.parse("mailto:$email")
-        putExtra(Intent.EXTRA_SUBJECT, asunto)
-    }
-
-    context.startActivity(intent)
-}
-
-fun showToast(context: Context, mensaje: String) {
-    Toast.makeText(
-        context,
-        mensaje,
-        Toast.LENGTH_SHORT
-    ).show()
 }
