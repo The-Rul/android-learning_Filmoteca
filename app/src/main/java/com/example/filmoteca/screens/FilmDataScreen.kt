@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 
 @Composable
-fun FilmDataScreen(navController: NavHostController) {
+fun FilmDataScreen(navController: NavHostController, filmName: String) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -26,7 +26,7 @@ fun FilmDataScreen(navController: NavHostController) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Datos de la película",
+            text = filmName,
             style = MaterialTheme.typography.bodyLarge
         )
 
@@ -34,7 +34,7 @@ fun FilmDataScreen(navController: NavHostController) {
 
         Button(
             onClick = {
-                navController.navigate("data")
+                navController.navigate("data/PeliculaRelacionada")
             },
             modifier = Modifier.width(220.dp)
         ) {

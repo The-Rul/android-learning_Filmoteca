@@ -26,7 +26,7 @@ fun FilmListScreen(navController: NavHostController) {
     ) {
         Button(
             onClick = {
-                navController.navigate("data")
+                navController.navigate("data/PeliculaA")
             },
             modifier = Modifier.width(180.dp)
         ) {
@@ -37,7 +37,7 @@ fun FilmListScreen(navController: NavHostController) {
 
         Button(
             onClick = {
-                navController.navigate("data")
+                navController.navigate("data/PeliculaB")
             },
             modifier = Modifier.width(180.dp)
         ) {
