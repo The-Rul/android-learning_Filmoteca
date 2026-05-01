@@ -25,6 +25,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 
 class MainActivity : ComponentActivity() {
@@ -42,6 +43,8 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AboutScreen() {
     val context = LocalContext.current
+    val notImplementedMessage = stringResource(R.string.not_implemented)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -50,7 +53,7 @@ fun AboutScreen() {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Creada por Raúl Gómez",
+            text = stringResource(R.string.created_by),
             style = MaterialTheme.typography.bodyLarge
         )
 
@@ -58,7 +61,7 @@ fun AboutScreen() {
 
         Image(
             painter = painterResource(id = R.drawable.perfil),
-            contentDescription = "Imagen de perfil (autor)",
+            contentDescription = stringResource(R.string.profile_image_description),
             modifier = Modifier.height(90.dp)
         )
 
@@ -69,30 +72,30 @@ fun AboutScreen() {
         ) {
             Button(
                 onClick = {
-                    showToast(context, mensaje = "Funcionalidad sin implementar")
+                    showToast(context, mensaje = notImplementedMessage)
                 },
                 modifier = Modifier.width(150.dp)
             ) {
-                Text(text = "Ir al sitio Web.")
+                Text(text = stringResource(R.string.go_to_website))
             }
 
             Button(
                 onClick = {
-                    showToast(context, mensaje = "Funcionalidad sin implementar")
+                    showToast(context, mensaje = notImplementedMessage)
                 },
                 modifier = Modifier.width(150.dp)
             ) {
-                Text(text = "Obtener soporte.")
+                Text(text = stringResource(R.string.get_support))
             }
         }
         Row {
             Button(
                 onClick = {
-                    showToast(context, mensaje = "Funcionalidad sin implementar")
+                    showToast(context, mensaje = notImplementedMessage)
                 },
                 modifier = Modifier.width(150.dp)
             ) {
-                Text(text = "Volver.")
+                Text(text = stringResource(R.string.go_to_website))
             }
         }
     }

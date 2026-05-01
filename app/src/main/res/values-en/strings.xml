@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Film Library</string>
+
+    <string name="created_by">Created by Raúl Gómez</string>
+    <string name="profile_image_description">Author profile image</string>
+
+    <string name="go_to_website">Go to website</string>
+    <string name="get_support">Get support</string>
+    <string name="back">Back</string>
+
+    <string name="not_implemented">Feature not implemented</string>
+</resources>
