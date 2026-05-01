@@ -9,4 +9,5 @@
     <string name="back">Volver</string>
 
     <string name="not_implemented">Funcionalidad sin implementar</string>
+    <string name="support_email_subject">Incidencia con Filmoteca</string>
 </resources>

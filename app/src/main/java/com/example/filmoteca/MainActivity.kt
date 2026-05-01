@@ -27,6 +27,8 @@ import androidx.compose.material3.Button
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import android.content.Intent
+import android.net.Uri
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +45,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AboutScreen() {
     val context = LocalContext.current
+    // Vals. for messages
     val notImplementedMessage = stringResource(R.string.not_implemented)
+    val emailSubject = stringResource(R.string.support_email_subject)
 
     Column(
         modifier = Modifier
@@ -72,7 +76,10 @@ fun AboutScreen() {
         ) {
             Button(
                 onClick = {
-                    showToast(context, mensaje = notImplementedMessage)
+                    abrirPaginaWeb(
+                        url = "https://www.google.es",
+                        context = context
+                    )
                 },
                 modifier = Modifier.width(150.dp)
             ) {
@@ -81,7 +88,11 @@ fun AboutScreen() {
 
             Button(
                 onClick = {
-                    showToast(context, mensaje = notImplementedMessage)
+                    mandarEmail(
+                        context = context,
+                        email = "eagullof@campusdigitalfp.es",
+                        asunto = emailSubject
+                    )
                 },
                 modifier = Modifier.width(150.dp)
             ) {
@@ -95,10 +106,27 @@ fun AboutScreen() {
                 },
                 modifier = Modifier.width(150.dp)
             ) {
-                Text(text = stringResource(R.string.go_to_website))
+                Text(text = stringResource(R.string.back))
             }
         }
     }
+}
+
+fun abrirPaginaWeb(url: String, context: Context) {
+    val intent = Intent(Intent.ACTION_VIEW).apply {
+        data = Uri.parse(url)
+    }
+
+    context.startActivity(intent)
+}
+
+fun mandarEmail(context: Context, email: String, asunto: String) {
+    val intent = Intent(Intent.ACTION_SENDTO).apply {
+        data = Uri.parse("mailto:$email")
+        putExtra(Intent.EXTRA_SUBJECT, asunto)
+    }
+
+    context.startActivity(intent)
 }
 
 fun showToast(context: Context, mensaje: String) {
