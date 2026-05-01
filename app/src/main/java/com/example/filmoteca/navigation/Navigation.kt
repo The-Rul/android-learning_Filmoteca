@@ -23,22 +23,37 @@ fun Navigation() {
             FilmListScreen(navController)
         }
 
-        composable("data/{filmName}",
+        composable(
+            "data/{filmId}",
             arguments = listOf(
-                navArgument("filmName"){
-                    type = NavType.StringType
+                navArgument("filmId") {
+                    type = NavType.IntType
                 }
             )
-        ) {
-            //Contiene estado de la navegacion actual
+        ) { //Contiene estado de la navegacion actual. // ejercico 17. Cambiamos para pillar el id del film en lugar del nombr
             backStackEntry ->
-            val filmName = backStackEntry.arguments?.getString("filmName") ?: ""
-            //Si esta, es correcto se lo palamos
-            FilmDataScreen(navController, filmName)
+            val filmId = backStackEntry.arguments?.getInt("filmId") ?: 0 //Si esta, es correcto se lo pasamos a la pantalla con el controlador
+            FilmDataScreen(
+                navController = navController,
+                filmId = filmId
+            )
         }
 
-        composable("edit") {
-            FilmEditScreen(navController)
+        composable(
+            "edit/{filmId}",
+            arguments = listOf(
+                navArgument("filmId") {
+                    type = NavType.IntType
+                }
+            )
+        )
+        {
+            backStackEntry ->
+            val filmId = backStackEntry.arguments?.getInt("filmId") ?: 0
+            FilmEditScreen(
+                navController = navController,
+                filmId = filmId
+            )
         }
 
         composable("about") {

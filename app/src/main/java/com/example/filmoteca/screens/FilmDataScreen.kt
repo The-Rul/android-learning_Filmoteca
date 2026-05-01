@@ -38,28 +38,34 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.filmoteca.R
 import com.example.filmoteca.common.FilmotecaTopAppBar
+import com.example.filmoteca.data.FilmDataSource
 
 @Composable
-fun FilmDataScreen(navController: NavHostController, filmName: String) {
+fun FilmDataScreen(navController: NavHostController, filmId: Int) {
     val context = LocalContext.current
-
-    //Datos de prueeba
-    val title = "Sleepy Hollow"
-    val director = "Tim Burton"
-    val year = "1999"
-    val genre = "Terror / Misterio"
-    val format = "Blu-ray"
-    val imdbUrl = "https://www.imdb.com/title/tt0181689/"
-    val comments = "Una adaptación gótica y visualmente impactante del cuento de Washington Irving."
-
-    //Traer estado de editScreen
-    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle
+    val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle  //Traer estado de editScreen
 
     val editResult by savedStateHandle
         ?.getLiveData<Int>("edit_result")
         ?.observeAsState(initial = null)
         ?: remember { mutableStateOf<Int?>(null) }
 
+
+    //Val de la pelicula recogida con id
+    val film = FilmDataSource.films[filmId] //Recoger la pelicula con el id de la clase dataSource
+
+    val generoList = context.resources.getStringArray(R.array.genero_list).toList()
+    val formatoList = context.resources.getStringArray(R.array.formato_list).toList()
+
+    val title = film.title ?: "<Sin título>"
+    val director = film.director ?: "<Sin director>"
+    val year = film.year.toString()
+    val genre = generoList[film.genre]
+    val format = formatoList[film.format]
+    val comments = film.comments ?: ""
+    val imdbUrl = film.imdbUrl ?: ""
+
+// SCAFOLD
     Scaffold(
         topBar = {
             FilmotecaTopAppBar(
@@ -78,15 +84,15 @@ fun FilmDataScreen(navController: NavHostController, filmName: String) {
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(id = com.example.filmoteca.R.drawable.sleepy_hollow_posters),
-                    contentDescription = "Poster película",
+                    painter = painterResource(id = film.imageResId),
+                    contentDescription = "Poster de $title",
                     modifier = Modifier
                         .weight(1f)
                         .height(260.dp)
@@ -98,10 +104,11 @@ fun FilmDataScreen(navController: NavHostController, filmName: String) {
             Spacer(modifier = Modifier.height(16.dp))
 
             Column(
-                modifier = Modifier.weight(1.2f)
+                modifier = Modifier.fillMaxWidth()
+                //modifier = Modifier.weight(1.2f)
             ) {
                 Text(
-                    text = filmName,
+                    text = title,
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -113,23 +120,6 @@ fun FilmDataScreen(navController: NavHostController, filmName: String) {
                 FilmInfoText(label = "Género", value = genre)
                 FilmInfoText(label = "Formato", value = format)
                 FilmInfoText(label = "Comentario", value = comments)
-
-
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = {
-                    abrirImdb(
-                        url = imdbUrl,
-                        context = context
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-            ) {
-                Text(text = "Ver en IMDB")
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -151,22 +141,36 @@ fun FilmDataScreen(navController: NavHostController, filmName: String) {
                 }
             }
 
+            //Boton IMBD
+            Button(
+                onClick = {
+                    abrirImdb(
+                        url = imdbUrl,
+                        context = context
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+            ) {
+                Text(text = "Ver en IMDB")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-
-
+                // BOTON EDITAR
                 Button(
                     onClick = {
-                        navController.navigate("edit")
+                        navController.navigate("edit/$filmId")
                     },
-                    modifier = Modifier.width(220.dp)
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text(text = "Editar película")
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 Button(
                     onClick = {
@@ -177,7 +181,7 @@ fun FilmDataScreen(navController: NavHostController, filmName: String) {
                             launchSingleTop = true
                         }
                     },
-                    modifier = Modifier.width(220.dp)
+                    modifier = Modifier.weight(1f).height(56.dp)
                 ) {
                     Text(text = "Volver")
                 }

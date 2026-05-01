@@ -1,9 +1,7 @@
 package com.example.filmoteca.screens
 
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,7 +27,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
-import com.example.filmoteca.R
 import com.example.filmoteca.common.FilmotecaTopAppBar
 import com.example.filmoteca.data.Film
 import com.example.filmoteca.data.FilmDataSource
@@ -76,8 +72,7 @@ fun FilmListContent(
                 FilmListItem(
                     film = film,
                     onClick = {
-                        val title = film.title ?: "<Sin título>"
-                        navController.navigate("data/${Uri.encode(title)}")
+                        navController.navigate("data/${film.id}") //recogemos id from the film para pasarlo a la navegacion
                     }
                 )
             }
@@ -101,8 +96,8 @@ fun FilmListItem(
         verticalAlignment = Alignment.CenterVertically
     ){
         Image(
-            painter = painterResource(film.imageResId),
-            contentDescription = film.title + "poster",
+            painter = painterResource(id = film.imageResId),
+            contentDescription = "Póster de ${film.title ?: "película sin título"}",
             modifier = Modifier
                 .size(70.dp)
                 .clip(RoundedCornerShape(6.dp)),
@@ -113,7 +108,7 @@ fun FilmListItem(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                film.title ?: "<Sin Titulo>",
+                film.title ?: "<Sin título>",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )

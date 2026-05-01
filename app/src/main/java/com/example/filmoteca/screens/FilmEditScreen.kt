@@ -4,7 +4,6 @@ import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -40,40 +38,38 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.filmoteca.R
 import com.example.filmoteca.common.FilmotecaTopAppBar
+import com.example.filmoteca.data.FilmDataSource
 
 @Composable
-fun FilmEditScreen(navController: NavHostController) {
+fun FilmEditScreen(navController: NavHostController, filmId: Int) {
 
-    //Funcion interna para evitar repeticion de codigo en
+    val context = LocalContext.current
+    val generoList = context.resources.getStringArray(R.array.genero_list).toList()
+    val formatoList = context.resources.getStringArray(R.array.formato_list).toList()
+
+    //Estados iniciales peli a modificar
+    val film = FilmDataSource.films[filmId]
+    var titulo by remember { mutableStateOf(film.title ?: "") }
+    var director by remember { mutableStateOf(film.director ?: "") }
+    var anyo by remember { mutableStateOf(film.year.toString()) }
+    var url by remember { mutableStateOf(film.imdbUrl ?: "") }
+    var imagen by remember { mutableIntStateOf(film.imageResId) }
+    var comentarios by remember { mutableStateOf(film.comments ?: "") }
+
+    var expandedGenero by remember { mutableStateOf(false) }
+    var expandedFormato by remember { mutableStateOf(false) }
+
+
+    var genero by remember { mutableIntStateOf(film.genre) }
+    var formato by remember { mutableIntStateOf(film.format) }
+
+    // Función interna para evitar repetir código al devolver el resultado
     fun returnEditResult(result: Int) {
         navController.previousBackStackEntry
             ?.savedStateHandle
             ?.set("edit_result", result)
         navController.popBackStack()
     }
-
-    //Variable de info de peliculas. para tratar en el formulario
-    val context = LocalContext.current
-
-    var titulo by remember { mutableStateOf("") }
-    var director by remember { mutableStateOf("") }
-    var anyo by remember { mutableStateOf("1999") }
-    var url by remember { mutableStateOf("") }
-    var comentarios by remember { mutableStateOf("") }
-
-    var expandedGenero by remember { mutableStateOf(false) }
-    var expandedFormato by remember { mutableStateOf(false) }
-
-    val generoList = remember {
-        context.resources.getStringArray(R.array.genero_list).toList()
-    }
-
-    val formatoList = remember {
-        context.resources.getStringArray(R.array.formato_list).toList()
-    }
-
-    var genero by remember { mutableIntStateOf(0) }
-    var formato by remember { mutableIntStateOf(0) }
 
     //SCAFFOLD
     Scaffold(
@@ -95,7 +91,7 @@ fun FilmEditScreen(navController: NavHostController) {
                 .padding(12.dp)
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Top
         ) {
 
             Row(
@@ -104,13 +100,14 @@ fun FilmEditScreen(navController: NavHostController) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.sleepy_hollow_posters),
+                    painter = painterResource(id = imagen),
                     contentDescription = "Cartel de la película",
                     modifier = Modifier
                         .width(90.dp)
                         .height(90.dp),
                     contentScale = ContentScale.Fit
                 )
+                //BOTON CAPTURA FOTOGRAFIA
                 Button(
                     onClick = {
                         // Funcionalidad pendiente para próximos ejercicios
@@ -121,7 +118,7 @@ fun FilmEditScreen(navController: NavHostController) {
                 ) {
                     Text(text = "Capturar fotografía")
                 }
-
+                //BOTON SELECIONAR IMAGEN
                 Button(
                     onClick = {
                         //Funcionalidad iimagen
@@ -155,7 +152,8 @@ fun FilmEditScreen(navController: NavHostController) {
             TextField(
                 value = anyo,
                 onValueChange = { nuevoValor ->
-                    anyo = nuevoValor.filter { it.isDigit() }                },
+                    anyo = nuevoValor.filter { it.isDigit() }
+                },
                 label = { Text(text = "Año") },
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number
@@ -182,24 +180,25 @@ fun FilmEditScreen(navController: NavHostController) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp)
-                        .clickable{ expandedGenero = true}
+                        .clickable { expandedGenero = true }
                 )
-            }
 
-            DropdownMenu(
-                expanded = expandedGenero,
-                onDismissRequest = {
-                    expandedGenero = false
-                }
-            ) {
-                generoList.forEachIndexed { index, item ->
-                    DropdownMenuItem(
-                        text = { Text(text = item) },
-                        onClick = {
-                            genero = index
-                            expandedGenero = false
-                        }
-                    )
+
+                DropdownMenu(
+                    expanded = expandedGenero,
+                    onDismissRequest = {
+                        expandedGenero = false
+                    }
+                ) {
+                    generoList.forEachIndexed { index, item ->
+                        DropdownMenuItem(
+                            text = { Text(text = item) },
+                            onClick = {
+                                genero = index
+                                expandedGenero = false
+                            }
+                        )
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -214,7 +213,7 @@ fun FilmEditScreen(navController: NavHostController) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp)
-                        .clickable{ expandedFormato = true}
+                        .clickable { expandedFormato = true }
                 )
 
                 DropdownMenu(
@@ -254,9 +253,19 @@ fun FilmEditScreen(navController: NavHostController) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-
+                //BOTON GUARDAR
                 Button(
                     onClick = {
+                        //Recogemos en el formulario y guardamos en el objeto film
+                        film.title = titulo
+                        film.director = director
+                        film.year = anyo.toIntOrNull() ?: 0
+                        film.genre = genero
+                        film.format = formato
+                        film.imdbUrl = url
+                        film.imageResId = imagen
+                        film.comments = comentarios
+
                         returnEditResult(Activity.RESULT_OK)
                     },
                     modifier = Modifier
@@ -265,8 +274,6 @@ fun FilmEditScreen(navController: NavHostController) {
                 ) {
                     Text(text = "Guardar")
                 }
-
-                Spacer(modifier = Modifier.height(8.dp))
 
                 Button(
                     onClick = {
