@@ -37,7 +37,14 @@ fun FilmListScreen(navController: NavHostController) {
         topBar = {
             FilmotecaTopAppBar(
                 title = "Filmoteca",
-                canNavigateBack = false
+                canNavigateBack = false,
+                showMenu = true,
+                onAddFilmClick = {
+                    FilmDataSource.addDefaultFilm()
+                },
+                onAboutClick = {
+                    navController.navigate("about")
+                }
             )
         }
     ) { paddingValues ->

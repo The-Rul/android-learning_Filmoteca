@@ -1,9 +1,27 @@
 package com.example.filmoteca.data
 
+import androidx.compose.runtime.mutableStateListOf
 import com.example.filmoteca.R
 
 object FilmDataSource {
-    val films: MutableList<Film> = mutableListOf()
+    fun addDefaultFilm() {
+        val film = Film()
+
+        film.id = films.size
+        film.title = "Nueva película"
+        film.director = "Director desconocido"
+        film.imageResId = R.drawable.sleepy_hollow_posters
+        film.comments = "Sin comentarios."
+        film.format = Film.FORMAT_DVD
+        film.genre = Film.GENRE_ACTION
+        film.imdbUrl = "https://www.imdb.com"
+        film.year = 1999
+
+        films.add(film)
+    }
+
+    // Cambio a mutableStateListof para se refresque la lista
+    val films = mutableStateListOf<Film>()
 
     init {
         val f1 = Film()
