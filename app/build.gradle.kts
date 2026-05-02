@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -63,4 +65,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.8")
     implementation(libs.androidx.compose.runtime.livedata)
     implementation("androidx.compose.material:material-icons-extended")
+    //Firebase
+    implementation(platform("com.google.firebase:firebase-bom:34.12.0"))
+    implementation("com.google.firebase:firebase-analytics")
 }

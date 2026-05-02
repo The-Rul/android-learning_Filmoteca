@@ -31,10 +31,20 @@ import android.content.Intent
 import android.net.Uri
 import com.example.filmoteca.navigation.Navigation
 
-
+import android.util.Log
+import com.google.firebase.FirebaseApp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val firebaseApp = FirebaseApp.initializeApp(this)
+
+        if (firebaseApp != null) {
+            Log.d("FirebaseCheck", "Firebase inicializado correctamente")
+        } else {
+            Log.e("FirebaseCheck", "Firebase no se ha inicializado")
+        }
+
         enableEdgeToEdge()
         setContent {
             FilmotecaTheme {
