@@ -70,9 +70,14 @@ fun FilmDataScreen(navController: NavHostController, filmId: Int) {
         topBar = {
             FilmotecaTopAppBar(
                 title = "Ficha pelicula",
-                canNavigateBack = true,
-                onBackClick = {
-                    navController.popBackStack()
+                showHomeIcon = true,
+                onHomeClick = {
+                    navController.navigate("list"){
+                        popUpTo("list"){
+                            inclusive = false
+                        }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -172,7 +177,7 @@ fun FilmDataScreen(navController: NavHostController, filmId: Int) {
                     Text(text = "Editar película")
                 }
 
-                Button(
+                Button( //BOTON VOLVER
                     onClick = {
                         navController.navigate("list") {
                             popUpTo("list") {
@@ -181,7 +186,7 @@ fun FilmDataScreen(navController: NavHostController, filmId: Int) {
                             launchSingleTop = true
                         }
                     },
-                    modifier = Modifier.weight(1f).height(56.dp)
+                    modifier = Modifier.weight(1f)
                 ) {
                     Text(text = "Volver")
                 }

@@ -40,10 +40,15 @@ fun AboutScreen(navController: NavHostController) {
     Scaffold(
         topBar = {
             FilmotecaTopAppBar(
-                title = stringResource(R.string.app_name),
-                canNavigateBack = true,
-                onBackClick = {
-                    navController.popBackStack()
+                title = "Filmoteca",
+                showHomeIcon = true,
+                onHomeClick = {
+                    navController.navigate("list") {
+                        popUpTo("list") {
+                            inclusive = false
+                        }
+                        launchSingleTop = true
+                    }
                 }
             )
         }

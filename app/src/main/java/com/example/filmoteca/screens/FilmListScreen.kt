@@ -44,7 +44,8 @@ fun FilmListScreen(navController: NavHostController) {
                 },
                 onAboutClick = {
                     navController.navigate("about")
-                }
+                },
+
             )
         }
     ) { paddingValues ->

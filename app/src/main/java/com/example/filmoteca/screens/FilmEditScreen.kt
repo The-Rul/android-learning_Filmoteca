@@ -77,9 +77,18 @@ fun FilmEditScreen(navController: NavHostController, filmId: Int) {
         topBar = {
             FilmotecaTopAppBar(
                 title = "Editar película",
-                canNavigateBack = true,
-                onBackClick = {
-                    returnEditResult(Activity.RESULT_CANCELED)
+                showHomeIcon = true,
+                onHomeClick = {
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set("edit_result", Activity.RESULT_CANCELED)
+
+                    navController.navigate("list") {
+                        popUpTo("list") {
+                            inclusive = false
+                        }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
