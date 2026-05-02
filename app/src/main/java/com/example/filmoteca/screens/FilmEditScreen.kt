@@ -40,6 +40,11 @@ import com.example.filmoteca.R
 import com.example.filmoteca.common.FilmotecaTopAppBar
 import com.example.filmoteca.data.FilmDataSource
 
+import android.util.Log
+
+
+private const val TAG = "EditarPelicula" // constatne para los logs
+
 @Composable
 fun FilmEditScreen(navController: NavHostController, filmId: Int) {
 
@@ -82,6 +87,8 @@ fun FilmEditScreen(navController: NavHostController, filmId: Int) {
                     navController.previousBackStackEntry
                         ?.savedStateHandle
                         ?.set("edit_result", Activity.RESULT_CANCELED)
+                        Log.i(TAG, "Cambios descartados.")
+
 
                     navController.navigate("list") {
                         popUpTo("list") {
@@ -275,6 +282,8 @@ fun FilmEditScreen(navController: NavHostController, filmId: Int) {
                         film.imageResId = imagen
                         film.comments = comentarios
 
+                        Log.i(TAG, "Cambios guardados correctamente.")
+
                         returnEditResult(Activity.RESULT_OK)
                     },
                     modifier = Modifier
@@ -286,6 +295,7 @@ fun FilmEditScreen(navController: NavHostController, filmId: Int) {
 
                 Button(
                     onClick = {
+                        Log.i(TAG, "Cambios descartados.")
                         returnEditResult(Activity.RESULT_CANCELED)
                     },
                     modifier = Modifier
