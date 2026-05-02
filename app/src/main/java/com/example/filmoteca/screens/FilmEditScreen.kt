@@ -1,5 +1,13 @@
 package com.example.filmoteca.screens
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.example.filmoteca.utils.createImageUri
+import coil.compose.AsyncImage
 import android.app.Activity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -39,7 +47,7 @@ import androidx.navigation.NavHostController
 import com.example.filmoteca.R
 import com.example.filmoteca.common.FilmotecaTopAppBar
 import com.example.filmoteca.data.FilmDataSource
-
+import androidx.activity.compose.rememberLauncherForActivityResult
 import android.util.Log
 import com.example.filmoteca.models.Film
 import com.example.filmoteca.utils.FilmImageUtils
@@ -76,6 +84,51 @@ fun FilmEditScreen(navController: NavHostController, film: Film, viewModel: Film
 
     var genero by remember { mutableIntStateOf(film.genre) }
     var formato by remember { mutableIntStateOf(film.format) }
+
+    // Variables para la capturar fotos con la camaral
+    var capturedImageUri by remember { mutableStateOf<Uri?>(null) }
+
+    var hasCameraPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasCameraPermission = granted
+    }
+
+    // Cosas de la camara
+    val cameraLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            capturedImageUri?.let { uri ->
+                viewModel.uploadFilmImage(
+                    film = film,
+                    imageUri = uri,
+                    context = context
+                )
+            }
+        }
+    }
+
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        uri?.let {
+            viewModel.uploadFilmImage(
+                film = film,
+                imageUri = it,
+                context = context
+            )
+        }
+    }
 
     // Función interna para evitar repetir código al devolver el resultado
     fun returnEditResult(result: Int) {
@@ -124,18 +177,39 @@ fun FilmEditScreen(navController: NavHostController, film: Film, viewModel: Film
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Image(
-                    painter = painterResource(id = imagen),
-                    contentDescription = "Cartel de la película",
-                    modifier = Modifier
-                        .width(90.dp)
-                        .height(90.dp),
-                    contentScale = ContentScale.Fit
-                )
+                //Cambia el carter por foto remota si existe
+                if (film.imageUrl.isNotBlank()) {
+                    AsyncImage(
+                        model = film.imageUrl,
+                        contentDescription = "Cartel de la película",
+                        modifier = Modifier
+                            .width(90.dp)
+                            .height(90.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                } else {
+                    Image(
+                        painter = painterResource(id = imagen),
+                        contentDescription = "Cartel de la película",
+                        modifier = Modifier
+                            .width(90.dp)
+                            .height(90.dp),
+                        contentScale = ContentScale.Fit
+                    )
+                }
                 //BOTON CAPTURA FOTOGRAFIA
                 Button(
                     onClick = {
-                        // Funcionalidad pendiente para próximos ejercicios
+                        if (!hasCameraPermission) {
+                            permissionLauncher.launch(Manifest.permission.CAMERA)
+                        } else {
+                            val uri = createImageUri(context)
+                            capturedImageUri = uri
+
+                            uri?.let {
+                                cameraLauncher.launch(it)
+                            }
+                        }
                     },
                     modifier = Modifier
                         .weight(1f)
@@ -146,7 +220,7 @@ fun FilmEditScreen(navController: NavHostController, film: Film, viewModel: Film
                 //BOTON SELECIONAR IMAGEN
                 Button(
                     onClick = {
-                        //Funcionalidad iimagen
+                        imagePickerLauncher.launch("image/*")
                     },
                     modifier = Modifier
                         .weight(1f)

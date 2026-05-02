@@ -27,7 +27,7 @@ import com.example.filmoteca.R
 import androidx.navigation.NavHostController
 import androidx.compose.material3.Scaffold
 import com.example.filmoteca.common.FilmotecaTopAppBar
-
+import com.example.filmoteca.components.VideoItem
 
 
 @Composable
@@ -115,6 +115,9 @@ fun AboutScreen(navController: NavHostController) {
                     Text(text = stringResource(R.string.back))
                 }
             }
+            VideoItem(
+                videoUrl = "https://www.learningcontainer.com/wp-content/uploads/2020/05/sample-mp4-file.mp4"
+            )
         }
     }
 }

@@ -46,6 +46,7 @@ import com.example.filmoteca.models.Film
 import com.example.filmoteca.viewmodel.FilmViewModel
 import com.example.filmoteca.utils.FilmImageUtils
 import com.example.filmoteca.viewmodel.AuthViewModel
+import coil.compose.AsyncImage
 
 
 @Composable
@@ -219,14 +220,25 @@ fun FilmListItem(
                 )
             }
         } else {
-            Image(
-                painter = painterResource(id = imageResId),
-                contentDescription = "Póster de ${film.title ?: "película sin título"}",
-                modifier = Modifier
-                    .size(70.dp)
-                    .clip(RoundedCornerShape(6.dp)),
-                contentScale = ContentScale.Crop
-            )
+            if (film.imageUrl.orEmpty().isNotBlank()) {
+                AsyncImage(
+                    model = film.imageUrl,
+                    contentDescription = "Póster de ${film.title.orEmpty().ifBlank { "película sin título" }}",
+                    modifier = Modifier
+                        .size(70.dp)
+                        .clip(RoundedCornerShape(6.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Image(
+                    painter = painterResource(id = imageResId),
+                    contentDescription = "Póster de ${film.title.orEmpty().ifBlank { "película sin título" }}",
+                    modifier = Modifier
+                        .size(70.dp)
+                        .clip(RoundedCornerShape(6.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            }
         }
 
         Spacer(modifier = Modifier.width(12.dp))

@@ -1,79 +1,160 @@
 package com.example.filmoteca.repository
 
+import android.content.Context
+import android.net.Uri
 import android.util.Log
 import com.example.filmoteca.models.Film
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 import kotlinx.coroutines.tasks.await
 
 /**
- * Repository maneja las operaciones relacionadas con las peliculas en Firestor.
+ * Repository maneja las operaciones relacionadas con las películas en Firestore.
  *
- * Actua de capa intermedia entre datos y ViewModel
+ * Actúa de capa intermedia entre datos y ViewModel.
  */
 class FilmRepository {
 
-    //Obtiene instancia de la Firestore
+    // Instancia de Firestore
     private val db = FirebaseFirestore.getInstance()
 
-    //Referencia a la coleccion de Firestore
-    private val filmsCollection = db.collection("films")
+    // Instancia de Firebase Storage para guardar imágenes
+    private val storage = FirebaseStorage.getInstance()
+
+    // Instancia de FirebaseAuth para obtener el usuario actual
+    private val auth = FirebaseAuth.getInstance()
+
+    // Colección de películas del usuario autenticado
+    private fun getUserFilmsCollection() =
+        auth.currentUser?.let { user ->
+            db.collection("usuarios")
+                .document(user.uid)
+                .collection("films")
+        }
 
     /**
-     * Agrega una nueva pelicula a Firestor.
-     * Suspend: la funcion se ejecuta en un hilo de fondo sin bloquear UI
+     * Sube una imagen a Firebase Storage y actualiza la película en Firestore.
      */
-    suspend fun addFilm(film: Film) {
-        val newDocument = filmsCollection.document()
-        val filmWithId = film.copy(id = newDocument.id)
-        newDocument.set(filmWithId).await()
+    suspend fun uploadFilmImageAndUpdateFilm(
+        film: Film,
+        imageUri: Uri,
+        context: Context
+    ): String? {
+        val collection = getUserFilmsCollection() ?: return null
+        val userId = auth.currentUser?.uid ?: return null
+
+        return try {
+            val fileName = "film_${film.id}_${System.currentTimeMillis()}.jpg"
+
+            val storageRef = storage.reference
+                .child("usuarios")
+                .child(userId)
+                .child("films")
+                .child(film.id)
+                .child(fileName)
+
+            storageRef.putFile(imageUri).await()
+
+            val downloadUrl = storageRef.downloadUrl.await().toString()
+
+            val updatedFilm = film.copy(imageUrl = downloadUrl)
+
+            collection
+                .document(film.id)
+                .set(updatedFilm)
+                .await()
+
+            Log.i("FilmRepository", "Imagen subida correctamente: $downloadUrl")
+
+            downloadUrl
+        } catch (exception: Exception) {
+            Log.e("FilmRepository", "Error al subir imagen: ${exception.message}")
+            null
+        }
     }
 
     /**
-     * Actualiza una peli existente.
-     * set() sobrescrbe los datos en Firestor con la nueva info.
+     * Agrega una nueva película a Firestore dentro de la colección del usuario.
+     */
+    suspend fun addFilm(film: Film): String? {
+        val collection = getUserFilmsCollection() ?: return null
+
+        val newDocument = collection.document()
+        val filmWithId = film.copy(id = newDocument.id)
+
+        return try {
+            newDocument.set(filmWithId).await()
+            Log.i("FilmRepository", "Película añadida correctamente: ${newDocument.id}")
+            newDocument.id
+        } catch (exception: Exception) {
+            Log.e("FilmRepository", "Error al añadir película: ${exception.message}")
+            null
+        }
+    }
+
+    /**
+     * Actualiza una película existente en la colección del usuario.
      */
     suspend fun updateFilm(film: Film) {
+        val collection = getUserFilmsCollection() ?: return
+
         if (film.id.isNotBlank()) {
-            filmsCollection.document(film.id).set(film).await()
-        }
-    }
-
-    /**
-     * Elimina una peli por id
-     */
-    suspend fun deleteFilm(filmId: String) {
-        if (filmId.isNotBlank()) {
-            filmsCollection.document(filmId).delete().await()
-        }
-    }
-    /**
-     * Elimina varias pelis
-     */
-
-    suspend fun deleteMultipleFilms(films: List<Film>){
-        val batch = db.batch()
-        films.forEach{film ->
-            film.id.let { filmId ->
-                batch.delete(filmsCollection.document(filmId))
+            try {
+                collection.document(film.id).set(film).await()
+                Log.i("FilmRepository", "Película actualizada correctamente: ${film.id}")
+            } catch (exception: Exception) {
+                Log.e("FilmRepository", "Error al actualizar película: ${exception.message}")
             }
         }
-        try {
-            batch.commit().await() // Ejecuta la eliminación de todos los hábitos en una sola operación
-            Log.i("FilmRepository", "Peliculas eliminados correctamente de Firestore")
-        } catch (e: Exception) {
-            Log.e("FilmRepository", "Error al eliminar Peliculas: ${e.message}")
+    }
+
+    /**
+     * Elimina una película por ID dentro de la colección del usuario.
+     */
+    suspend fun deleteFilm(filmId: String) {
+        val collection = getUserFilmsCollection() ?: return
+
+        if (filmId.isNotBlank()) {
+            try {
+                collection.document(filmId).delete().await()
+                Log.i("FilmRepository", "Película eliminada correctamente: $filmId")
+            } catch (exception: Exception) {
+                Log.e("FilmRepository", "Error al eliminar película: ${exception.message}")
+            }
         }
     }
 
     /**
-     * Recupera todos las peliculas almacenados en Firestor y los devuelve como una lista
-     *
-     * await() usado para esperar a Firestor devuelva datos antes de continuar.
-     * Si hay error lista vacia
+     * Elimina varias películas seleccionadas usando WriteBatch.
+     */
+    suspend fun deleteMultipleFilms(films: List<Film>) {
+        val collection = getUserFilmsCollection() ?: return
+
+        val batch = db.batch()
+
+        films.forEach { film ->
+            if (film.id.isNotBlank()) {
+                batch.delete(collection.document(film.id))
+            }
+        }
+
+        try {
+            batch.commit().await()
+            Log.i("FilmRepository", "Películas eliminadas correctamente de Firestore")
+        } catch (exception: Exception) {
+            Log.e("FilmRepository", "Error al eliminar películas: ${exception.message}")
+        }
+    }
+
+    /**
+     * Recupera todas las películas del usuario autenticado.
      */
     suspend fun getFilms(): List<Film> {
+        val collection = getUserFilmsCollection() ?: return emptyList()
+
         return try {
-            val snapshot = filmsCollection.get().await()
+            val snapshot = collection.get().await()
 
             snapshot.documents.mapNotNull { document ->
                 document.toObject(Film::class.java)?.copy(id = document.id)
@@ -85,11 +166,17 @@ class FilmRepository {
     }
 
     /**
-     * Escucha cambios en tiempo real en la colecion de Firestore.
-     * Si se detecta un cambio la lista de pelis se actualiza y se pasa callback.
+     * Escucha cambios en tiempo real en la colección de películas del usuario.
      */
     fun listenToFilmsUpdates(onUpdate: (List<Film>) -> Unit) {
-        filmsCollection.addSnapshotListener { snapshot, exception ->
+        val collection = getUserFilmsCollection()
+
+        if (collection == null) {
+            onUpdate(emptyList())
+            return
+        }
+
+        collection.addSnapshotListener { snapshot, exception ->
             if (exception != null) {
                 Log.e("FilmRepository", "Error al escuchar películas: ${exception.message}")
                 return@addSnapshotListener
@@ -99,30 +186,34 @@ class FilmRepository {
                 document.toObject(Film::class.java)?.copy(id = document.id)
             } ?: emptyList()
 
-            onUpdate(films) // Llamada al callback
+            onUpdate(films)
         }
     }
 
     /**
-     * Agrega múltiples hábitos en una sola operación usando `WriteBatch`.
-     * Esto optimiza el rendimiento al reducir el número de peticiones individuales a Firestore.
+     * Agrega múltiples películas en una sola operación usando WriteBatch.
      */
     suspend fun addMultipleFilms(films: List<Film>) {
-        val batch = db.batch() // Crea un batch para realizar múltiples operaciones en una sola transacción
+        val collection = getUserFilmsCollection() ?: return
 
-        films.forEach { habit ->
-            val newDocRef = filmsCollection.document() // Crea un nuevo ID para cada pelicula
-            batch.set(newDocRef, habit.copy(id = newDocRef.id)) // Guarda la pelicula con su nuevo ID
+        val batch = db.batch()
+
+        films.forEach { film ->
+            val newDocRef = collection.document()
+            batch.set(newDocRef, film.copy(id = newDocRef.id))
         }
 
         try {
-            batch.commit().await() // Ejecuta la operación en Firestore
-            Log.i("FilmRepository", " peliculas añadidos correctamente a Firestore")
-        } catch (e: Exception) {
-            Log.e("FilmRepository", "Error al añadir peliculas: ${e.message}")
+            batch.commit().await()
+            Log.i("FilmRepository", "Películas añadidas correctamente a Firestore")
+        } catch (exception: Exception) {
+            Log.e("FilmRepository", "Error al añadir películas: ${exception.message}")
         }
     }
 
+    /**
+     * Añade películas de ejemplo a la colección del usuario autenticado.
+     */
     suspend fun addExampleFilms() {
         val examples = listOf(
             Film(
@@ -157,8 +248,6 @@ class FilmRepository {
             )
         )
 
-        examples.forEach { film ->
-            addFilm(film)
-        }
+        addMultipleFilms(examples)
     }
 }

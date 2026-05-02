@@ -3,6 +3,7 @@ package com.example.filmoteca.models
 data class Film(
     var id: String = "",
     var imageName: String = "",
+    var imageUrl: String = "",
     var title: String? = null,
     var director: String? = null,
     var year: Int = 0,

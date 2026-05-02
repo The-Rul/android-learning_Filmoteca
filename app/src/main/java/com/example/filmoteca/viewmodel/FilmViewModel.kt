@@ -7,6 +7,8 @@ import com.example.filmoteca.repository.FilmRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import android.content.Context
+import android.net.Uri
 
 /**
  * ViewModel que gestiona la lógica de la aplicación relacionada con las peliculas
@@ -38,6 +40,29 @@ class FilmViewModel : ViewModel() {
         listenToFilms()
     }
 
+
+    /**
+     * Sube una imagen tomada por el usuario.
+     */
+    fun uploadFilmImage(
+        film: Film,
+        imageUri: Uri,
+        context: Context
+    ) {
+        viewModelScope.launch {
+            try {
+                _errorMessage.value = null
+
+                repository.uploadFilmImageAndUpdateFilm(
+                    film = film,
+                    imageUri = imageUri,
+                    context = context
+                )
+            } catch (exception: Exception) {
+                _errorMessage.value = "Error al subir la imagen de la película."
+            }
+        }
+    }
     /**
      * Escucha de cambios en la colección de Films en tiempo reas, UI se actualiza
      */
