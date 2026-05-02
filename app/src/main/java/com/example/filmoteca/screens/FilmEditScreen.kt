@@ -41,26 +41,35 @@ import com.example.filmoteca.common.FilmotecaTopAppBar
 import com.example.filmoteca.data.FilmDataSource
 
 import android.util.Log
+import com.example.filmoteca.models.Film
+import com.example.filmoteca.utils.FilmImageUtils
+import com.example.filmoteca.viewmodel.FilmViewModel
 
 
 private const val TAG = "EditarPelicula" // constatne para los logs
 
 @Composable
-fun FilmEditScreen(navController: NavHostController, filmId: Int) {
+fun FilmEditScreen(navController: NavHostController, film: Film, viewModel: FilmViewModel) {
 
     val context = LocalContext.current
     val generoList = context.resources.getStringArray(R.array.genero_list).toList()
     val formatoList = context.resources.getStringArray(R.array.formato_list).toList()
 
     //Estados iniciales peli a modificar
-    val film = FilmDataSource.films[filmId]
+    val film = film
+
     var titulo by remember { mutableStateOf(film.title ?: "") }
     var director by remember { mutableStateOf(film.director ?: "") }
     var anyo by remember { mutableStateOf(film.year.toString()) }
     var url by remember { mutableStateOf(film.imdbUrl ?: "") }
-    var imagen by remember { mutableIntStateOf(film.imageResId) }
+    var imageName by remember { mutableStateOf(film.imageName) }
     var comentarios by remember { mutableStateOf(film.comments ?: "") }
-
+    //Convertir el nombre guardado del imagen (matrix_poster) a id resource identificado por android
+    val imagen = FilmImageUtils.imageNameToDrawableRes(
+        context = context,
+        imageName = imageName
+    )
+    //Listas de genero y formato
     var expandedGenero by remember { mutableStateOf(false) }
     var expandedFormato by remember { mutableStateOf(false) }
 
@@ -272,15 +281,18 @@ fun FilmEditScreen(navController: NavHostController, filmId: Int) {
                 //BOTON GUARDAR
                 Button(
                     onClick = {
-                        //Recogemos en el formulario y guardamos en el objeto film
-                        film.title = titulo
-                        film.director = director
-                        film.year = anyo.toIntOrNull() ?: 0
-                        film.genre = genero
-                        film.format = formato
-                        film.imdbUrl = url
-                        film.imageResId = imagen
-                        film.comments = comentarios
+                        val updatedFilm = film.copy(
+                            title = titulo,
+                            director = director,
+                            year = anyo.toIntOrNull() ?: film.year,
+                            genre = genero,
+                            format = formato,
+                            imdbUrl = url,
+                            imageName = imageName,
+                            comments = comentarios
+                        )
+
+                        viewModel.updateFilm(updatedFilm)
 
                         Log.i(TAG, "Cambios guardados correctamente.")
 

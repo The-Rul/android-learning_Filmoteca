@@ -39,9 +39,18 @@ import androidx.navigation.NavHostController
 import com.example.filmoteca.R
 import com.example.filmoteca.common.FilmotecaTopAppBar
 import com.example.filmoteca.data.FilmDataSource
+import com.example.filmoteca.utils.FilmImageUtils
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.collectAsState
+import com.example.filmoteca.models.Film
+import com.example.filmoteca.viewmodel.FilmViewModel
+
 
 @Composable
-fun FilmDataScreen(navController: NavHostController, filmId: Int) {
+fun FilmDataScreen(navController: NavHostController, film: Film, viewModel: FilmViewModel) {
     val context = LocalContext.current
     val savedStateHandle = navController.currentBackStackEntry?.savedStateHandle  //Traer estado de editScreen
 
@@ -52,7 +61,8 @@ fun FilmDataScreen(navController: NavHostController, filmId: Int) {
 
 
     //Val de la pelicula recogida con id
-    val film = FilmDataSource.films[filmId] //Recoger la pelicula con el id de la clase dataSource
+    //val film = FilmDataSource.films[filmId] //Recoger la pelicula con el id de la clase dataSource
+    val film = film//ahora se recoge  a traves de view model
 
     val generoList = context.resources.getStringArray(R.array.genero_list).toList()
     val formatoList = context.resources.getStringArray(R.array.formato_list).toList()
@@ -64,6 +74,10 @@ fun FilmDataScreen(navController: NavHostController, filmId: Int) {
     val format = formatoList[film.format]
     val comments = film.comments ?: ""
     val imdbUrl = film.imdbUrl ?: ""
+    val imageResId = FilmImageUtils.imageNameToDrawableRes(
+        context = context,
+        imageName = film.imageName
+    )
 
 // SCAFOLD
     Scaffold(
@@ -96,8 +110,8 @@ fun FilmDataScreen(navController: NavHostController, filmId: Int) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(id = film.imageResId),
-                    contentDescription = "Poster de $title",
+                    painter = painterResource(id = imageResId),
+                    contentDescription = "Poster de $film.title",
                     modifier = Modifier
                         .weight(1f)
                         .height(260.dp)
@@ -170,8 +184,7 @@ fun FilmDataScreen(navController: NavHostController, filmId: Int) {
                 // BOTON EDITAR
                 Button(
                     onClick = {
-                        navController.navigate("edit/$filmId")
-                    },
+                        navController.navigate("edit/${film.id}")                    },
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(text = "Editar película")

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
@@ -28,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.Refresh
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,14 +39,16 @@ fun FilmotecaTopAppBar(
     title: String,
     canNavigateBack: Boolean = false,
     onBackClick: () -> Unit = {},
-    //Menu de opciones 3 puntos
+    // Menú de opciones
     showMenu: Boolean = false,
     onAddFilmClick: () -> Unit = {},
+    onAddExampleFilmsClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
+    onLogoutClick: () -> Unit = {},
     // Boton home
     showHomeIcon: Boolean = false,
     onHomeClick: () -> Unit = {},
-    // Item menu DELETE
+    // Botón eliminar selección
     showDeleteAction: Boolean = false,
     onDeleteSelectedClick: () -> Unit = {}
 ) {
@@ -116,29 +121,67 @@ fun FilmotecaTopAppBar(
                     expanded, onDismissRequest = {
                         expanded = false
                     }) {
+
                     DropdownMenuItem( //OPCIÓN AÑADIR PELICULA
                         text = {
                             Text(text = "Añadir pelicula")
                         }, leadingIcon = {
                             Icon(
                                 imageVector = Icons.Filled.Add,
-                                contentDescription = "Botón añadir película"
+                                contentDescription = "Botón añadir película",
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }, onClick = {
                             expanded = false
                             onAddFilmClick()
                         })
+
+                    DropdownMenuItem( //AÑADIR EJEMPLOS VARIOS
+                        text = {
+                            Text(text = "Añadir 3 ejempolos")
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Refresh,
+                                contentDescription = "Añadir películas de ejemplo",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        onClick = {
+                            expanded = false
+                            onAddExampleFilmsClick()
+                        }
+                    )
+
                     DropdownMenuItem( //OPCIÓN "ACERCA DE"
                         text = {
                             Text(text = "Acerca de")
                         }, leadingIcon = {
                             Icon(
                                 imageVector = Icons.Filled.Info,
-                                contentDescription = "Opción acerca de autor"
+                                contentDescription = "Opción acerca de autor",
+                                tint = MaterialTheme.colorScheme.primary
                             )
                         }, onClick = {
                             expanded = false
                             onAboutClick()
+                        }
+                    )
+
+                    DropdownMenuItem( //boton log out
+                        text = {
+                            Text(text = "Cerrar sesión")
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Filled.Logout,
+                                contentDescription = "Cerrar sesión",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        },
+                        onClick = {
+                            expanded = false
+                            onLogoutClick()
                         }
                     )
                 }

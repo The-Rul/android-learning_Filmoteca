@@ -1,7 +1,6 @@
 package com.example.filmoteca.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -23,34 +22,49 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.example.filmoteca.common.FilmotecaTopAppBar
-import com.example.filmoteca.data.Film
-import com.example.filmoteca.data.FilmDataSource
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import com.example.filmoteca.models.Film
+import com.example.filmoteca.viewmodel.FilmViewModel
+import com.example.filmoteca.utils.FilmImageUtils
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import com.example.filmoteca.R
+import androidx.compose.runtime.collectAsState
+
 
 @Composable
-fun FilmListScreen(navController: NavHostController) {
+fun FilmListScreen(navController: NavHostController, viewModel: FilmViewModel) {
+
+    //recogemos llos estados de las peliculas
+    val films by viewModel.films.collectAsState()
 
     val isActionMode = remember { mutableStateOf(false) } //Indica si estamos modo selección
     val selectedFilms =
         remember { mutableStateListOf<Film>() } // Lista guarda las pelis seleccionadas
+
 
     Scaffold(
         topBar = {
@@ -61,27 +75,39 @@ fun FilmListScreen(navController: NavHostController) {
                 showMenu = true,
                 showDeleteAction = isActionMode.value,
                 onAddFilmClick = {
-                    FilmDataSource.addDefaultFilm()
+                    navController.navigate("new")
+                },
+                onAddExampleFilmsClick = {
+                    viewModel.addExampleFilms()
                 },
                 onAboutClick = {
                     navController.navigate("about")
                 },
                 onDeleteSelectedClick = {
-                    FilmDataSource.deleteFilms(selectedFilms)
+                    //eliminar de la bd
+                    viewModel.deleteSelectedFilms(selectedFilms.toList())
 
                     selectedFilms.clear()
                     isActionMode.value = false
                 },
+                onLogoutClick = {
+                    //authViewModel.logoutUser()
 
+                    navController.navigate("login") {
+                        popUpTo("list") {
+                            inclusive = true
+                        }
+                    }
+                }
                 )
-        }
-    ) { paddingValues ->
+        }) { paddingValues ->
         FilmListContent(
-            films = FilmDataSource.films,
+            films = films,
             paddingValues = paddingValues,
             navController = navController,
             isActionMode = isActionMode,
-            selectedFilms = selectedFilms
+            selectedFilms = selectedFilms,
+            viewModel = viewModel
         )
     }
 }
@@ -94,58 +120,73 @@ fun FilmListContent(
     paddingValues: PaddingValues,
     navController: NavHostController,
     isActionMode: MutableState<Boolean>,
-    selectedFilms: MutableList<Film>
+    selectedFilms: MutableList<Film>,
+    viewModel: FilmViewModel
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(paddingValues)
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-        ) {
-            items(films) { film ->
-                FilmListItem(
-                    film = film,
-                    isSelected = selectedFilms.contains(film),
-                    onClick = {
+        if (films.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "No hay películas disponibles",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp)
+            ) {
+                items(
+                    items = films, key = { film -> film.id }) { film ->
+                    FilmListItem(film = film, isSelected = selectedFilms.contains(film), onClick = {
                         if (isActionMode.value) {//Si estamos en modo borrar
-                            if(selectedFilms.contains(film)){
+                            if (selectedFilms.contains(film)) {
                                 selectedFilms.remove(film)
 
                                 if (selectedFilms.isEmpty()) { //sale del modo borrar si la lista se vuelve vacia con el click
                                     isActionMode.value = false
+                                }
+                            } else {
+                                selectedFilms.add(film)
                             }
                         } else {
+                            navController.navigate("data/${film.id}") //recogemos id from the film para pasarlo a la navegacion
+                        }
+                    }, onLongClick = {
+                        isActionMode.value = true
+
+                        if (!selectedFilms.contains(film)) {
                             selectedFilms.add(film)
                         }
-                    } else {
-                    navController.navigate("data/${film.id}") //recogemos id from the film para pasarlo a la navegacion
-                }
-            },
-            onLongClick = {
-                isActionMode.value = true
-
-                if (!selectedFilms.contains(film)) {
-                    selectedFilms.add(film)
+                    })
                 }
             }
-            )
         }
     }
-}
 }
 
 //16. Creamos este list item Componente con el formato propuesto en la imagen
 @Composable
 fun FilmListItem(
-    film: Film,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit
+    film: Film, isSelected: Boolean, onClick: () -> Unit, onLongClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
+    val imageResId = FilmImageUtils.imageNameToDrawableRes(
+        context = context,
+        imageName = film.imageName
+    )
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -156,9 +197,8 @@ fun FilmListItem(
                     MaterialTheme.colorScheme.background
                 }
             )
-            .combinedClickable (
-                onClick = onClick,
-                onLongClick = onLongClick
+            .combinedClickable(
+                onClick = onClick, onLongClick = onLongClick
             )
             .padding(vertical = 6.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -181,7 +221,7 @@ fun FilmListItem(
             }
         } else {
             Image(
-                painter = painterResource(id = film.imageResId),
+                painter = painterResource(id = imageResId),
                 contentDescription = "Póster de ${film.title ?: "película sin título"}",
                 modifier = Modifier
                     .size(70.dp)
