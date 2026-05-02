@@ -19,6 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,33 +33,58 @@ import androidx.navigation.NavHostController
 import com.example.filmoteca.common.FilmotecaTopAppBar
 import com.example.filmoteca.data.Film
 import com.example.filmoteca.data.FilmDataSource
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun FilmListScreen(navController: NavHostController) {
+
+    val isActionMode = remember { mutableStateOf(false) } //Indica si estamos modo selección
+    val selectedFilms =
+        remember { mutableStateListOf<Film>() } // Lista guarda las pelis seleccionadas
+
     Scaffold(
         topBar = {
             FilmotecaTopAppBar(
-                title = "Filmoteca",
+                //Cambiamos titulo segun el modo seleccion o no
+                title = if (isActionMode.value) "${selectedFilms.size} seleccionadas" else "Filmoteca",
                 canNavigateBack = false,
                 showMenu = true,
+                showDeleteAction = isActionMode.value,
                 onAddFilmClick = {
                     FilmDataSource.addDefaultFilm()
                 },
                 onAboutClick = {
                     navController.navigate("about")
                 },
+                onDeleteSelectedClick = {
+                    FilmDataSource.deleteFilms(selectedFilms)
 
-            )
+                    selectedFilms.clear()
+                    isActionMode.value = false
+                },
+
+                )
         }
     ) { paddingValues ->
         FilmListContent(
             films = FilmDataSource.films,
             paddingValues = paddingValues,
-            navController = navController
+            navController = navController,
+            isActionMode = isActionMode,
+            selectedFilms = selectedFilms
         )
     }
 }
-
 
 
 //LAzy collumn con el contenido de lista de peliculas
@@ -64,7 +92,9 @@ fun FilmListScreen(navController: NavHostController) {
 fun FilmListContent(
     films: List<Film>,
     paddingValues: PaddingValues,
-    navController: NavHostController
+    navController: NavHostController,
+    isActionMode: MutableState<Boolean>,
+    selectedFilms: MutableList<Film>
 ) {
     Column(
         modifier = Modifier
@@ -79,39 +109,89 @@ fun FilmListContent(
             items(films) { film ->
                 FilmListItem(
                     film = film,
+                    isSelected = selectedFilms.contains(film),
                     onClick = {
-                        navController.navigate("data/${film.id}") //recogemos id from the film para pasarlo a la navegacion
-                    }
-                )
+                        if (isActionMode.value) {//Si estamos en modo borrar
+                            if(selectedFilms.contains(film)){
+                                selectedFilms.remove(film)
+
+                                if (selectedFilms.isEmpty()) { //sale del modo borrar si la lista se vuelve vacia con el click
+                                    isActionMode.value = false
+                            }
+                        } else {
+                            selectedFilms.add(film)
+                        }
+                    } else {
+                    navController.navigate("data/${film.id}") //recogemos id from the film para pasarlo a la navegacion
+                }
+            },
+            onLongClick = {
+                isActionMode.value = true
+
+                if (!selectedFilms.contains(film)) {
+                    selectedFilms.add(film)
+                }
             }
+            )
         }
     }
+}
 }
 
 //16. Creamos este list item Componente con el formato propuesto en la imagen
 @Composable
 fun FilmListItem(
     film: Film,
-    onClick: () -> Unit
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                onClick()
-            }
-            .padding(vertical = 6.dp),
+            .background(
+                if (isSelected) {
+                    MaterialTheme.colorScheme.primaryContainer
+                } else {
+                    MaterialTheme.colorScheme.background
+                }
+            )
+            .combinedClickable (
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
+            .padding(vertical = 6.dp, horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
-    ){
-        Image(
-            painter = painterResource(id = film.imageResId),
-            contentDescription = "Póster de ${film.title ?: "película sin título"}",
-            modifier = Modifier
-                .size(70.dp)
-                .clip(RoundedCornerShape(6.dp)),
-            contentScale = ContentScale.Crop
-        )
+    ) {
+        //TICK VERDE SI ES SELECIONADA LA PELI
+        if (isSelected) {
+            Box(
+                modifier = Modifier
+                    .size(70.dp)
+                    .clip(CircleShape)
+                    .background(Color(0xFF2DBE73)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = "Película seleccionada",
+                    tint = Color.White,
+                    modifier = Modifier.size(46.dp)
+                )
+            }
+        } else {
+            Image(
+                painter = painterResource(id = film.imageResId),
+                contentDescription = "Póster de ${film.title ?: "película sin título"}",
+                modifier = Modifier
+                    .size(70.dp)
+                    .clip(RoundedCornerShape(6.dp)),
+                contentScale = ContentScale.Crop
+            )
+        }
+
         Spacer(modifier = Modifier.width(12.dp))
+
         Column(
             modifier = Modifier.weight(1f)
         ) {

@@ -4,21 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import com.example.filmoteca.R
 
 object FilmDataSource {
-    fun addDefaultFilm() {
-        val film = Film()
 
-        film.id = films.size
-        film.title = "Nueva película"
-        film.director = "Director desconocido"
-        film.imageResId = R.drawable.sleepy_hollow_posters
-        film.comments = "Sin comentarios."
-        film.format = Film.FORMAT_DVD
-        film.genre = Film.GENRE_ACTION
-        film.imdbUrl = "https://www.imdb.com"
-        film.year = 1999
-
-        films.add(film)
-    }
 
     // Cambio a mutableStateListof para se refresque la lista
     val films = mutableStateListOf<Film>()
@@ -59,5 +45,36 @@ object FilmDataSource {
         f3.imdbUrl = "http://www.imdb.com/title/tt0110357"
         f3.year = 1994
         films.add(f3)
+    }
+    /**
+     * Elimina de la lista las películas seleccionadas y reajusta sus identificadores.
+     *
+     * @param selectedFilms Lista de películas que se van a eliminar.
+     */
+    fun deleteFilms(selectedFilms: List<Film>) {
+        films.removeAll(selectedFilms)
+
+        films.forEachIndexed { index, film ->
+            film.id = index
+        }
+    }
+
+    /**
+     * Crea una película con datos por defecto y la añade a la lista [films].
+     */
+    fun addDefaultFilm() {
+        val film = Film()
+
+        film.id = films.size
+        film.title = "Nueva película"
+        film.director = "Director desconocido"
+        film.imageResId = R.drawable.sleepy_hollow_posters
+        film.comments = "Sin comentarios."
+        film.format = Film.FORMAT_DVD
+        film.genre = Film.GENRE_ACTION
+        film.imdbUrl = "https://www.imdb.com"
+        film.year = 1999
+
+        films.add(film)
     }
 }

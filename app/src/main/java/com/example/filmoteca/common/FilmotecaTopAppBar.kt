@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Delete
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,7 +42,10 @@ fun FilmotecaTopAppBar(
     onAboutClick: () -> Unit = {},
     // Boton home
     showHomeIcon: Boolean = false,
-    onHomeClick: () -> Unit = {}
+    onHomeClick: () -> Unit = {},
+    // Item menu DELETE
+    showDeleteAction: Boolean = false,
+    onDeleteSelectedClick: () -> Unit = {}
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -75,6 +79,7 @@ fun FilmotecaTopAppBar(
                         )
                     }
                 }
+
                 canNavigateBack -> {
                     IconButton(
                         onClick = onBackClick
@@ -86,7 +91,17 @@ fun FilmotecaTopAppBar(
                     }
                 }
             }
-        }, actions = {
+        }, actions = { // ACCIONES //
+            if (showDeleteAction) { //BOTON BORRAR PELIS (DELETE)
+                IconButton(
+                    onClick = onDeleteSelectedClick
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Delete,
+                        contentDescription = "Eliminar peliculas seleccionadas"
+                    )
+                }
+            }
             if (showMenu) {//BOTON MENU HAMBURGUESA
                 IconButton(
                     onClick = {
