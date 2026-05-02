@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
@@ -46,17 +45,15 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.filmoteca.models.Film
 import com.example.filmoteca.viewmodel.FilmViewModel
 import com.example.filmoteca.utils.FilmImageUtils
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import com.example.filmoteca.R
-import androidx.compose.runtime.collectAsState
+import com.example.filmoteca.viewmodel.AuthViewModel
 
 
 @Composable
-fun FilmListScreen(navController: NavHostController, viewModel: FilmViewModel) {
+fun FilmListScreen(
+    navController: NavHostController,
+    viewModel: FilmViewModel,
+    authViewModel: AuthViewModel
+) {
 
     //recogemos llos estados de las peliculas
     val films by viewModel.films.collectAsState()
@@ -73,6 +70,7 @@ fun FilmListScreen(navController: NavHostController, viewModel: FilmViewModel) {
                 title = if (isActionMode.value) "${selectedFilms.size} seleccionadas" else "Filmoteca",
                 canNavigateBack = false,
                 showMenu = true,
+                userEmail = authViewModel.getCurrentUserEmail(),
                 showDeleteAction = isActionMode.value,
                 onAddFilmClick = {
                     navController.navigate("new")
@@ -91,7 +89,8 @@ fun FilmListScreen(navController: NavHostController, viewModel: FilmViewModel) {
                     isActionMode.value = false
                 },
                 onLogoutClick = {
-                    //authViewModel.logoutUser()
+                    authViewModel.logoutUser()
+                    viewModel.clearFilms()
 
                     navController.navigate("login") {
                         popUpTo("list") {

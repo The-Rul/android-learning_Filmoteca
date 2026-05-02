@@ -41,7 +41,7 @@ class FilmViewModel : ViewModel() {
     /**
      * Escucha de cambios en la colección de Films en tiempo reas, UI se actualiza
      */
-    private fun listenToFilms() {
+    fun listenToFilms() {
         repository.listenToFilmsUpdates { updatedFilms ->
             _films.value = updatedFilms
         }
@@ -135,5 +135,9 @@ class FilmViewModel : ViewModel() {
         viewModelScope.launch {
             repository.addFilm(film)
         }
+    }
+
+    fun clearFilms() {
+        _films.value = emptyList()
     }
 }

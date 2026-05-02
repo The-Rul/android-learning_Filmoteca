@@ -8,6 +8,7 @@ import com.example.filmoteca.ui.theme.FilmotecaTheme
 import com.example.filmoteca.navigation.Navigation
 import android.util.Log
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.filmoteca.viewmodel.AuthViewModel
 import com.example.filmoteca.viewmodel.FilmViewModel
 import com.google.firebase.FirebaseApp
 class MainActivity : ComponentActivity() {
@@ -26,7 +27,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             FilmotecaTheme {
                 val filmViewModel: FilmViewModel = viewModel()
-                Navigation(filmViewModel)
+                val authViewModel: AuthViewModel = viewModel()
+
+                Navigation(filmViewModel,authViewModel)
             }
         }
     }

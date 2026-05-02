@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.ui.text.style.TextOverflow
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +42,7 @@ fun FilmotecaTopAppBar(
     canNavigateBack: Boolean = false,
     onBackClick: () -> Unit = {},
     // Menú de opciones
+    userEmail: String? = null,
     showMenu: Boolean = false,
     onAddFilmClick: () -> Unit = {},
     onAddExampleFilmsClick: () -> Unit = {},
@@ -107,7 +110,20 @@ fun FilmotecaTopAppBar(
                     )
                 }
             }
+
             if (showMenu) {//BOTON MENU HAMBURGUESA
+                userEmail?.let { email ->
+                    Text(
+                        text = email,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .widthIn(max = 180.dp)
+                            .padding(end = 8.dp)
+                    )
+                }
                 IconButton(
                     onClick = {
                         expanded = true

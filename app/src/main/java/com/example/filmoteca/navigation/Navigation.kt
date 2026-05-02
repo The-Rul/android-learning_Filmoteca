@@ -2,32 +2,52 @@ package com.example.filmoteca.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.example.filmoteca.screens.AboutScreen
 import com.example.filmoteca.screens.FilmDataScreen
 import com.example.filmoteca.screens.FilmEditScreen
 import com.example.filmoteca.screens.FilmListScreen
 import com.example.filmoteca.viewmodel.FilmViewModel
 import androidx.compose.runtime.getValue
+import com.example.filmoteca.screens.LoginScreen
 import com.example.filmoteca.screens.NewFilmScreen
+import com.example.filmoteca.viewmodel.AuthViewModel
 
 @Composable
-fun Navigation(viewModel: FilmViewModel) {
+fun Navigation(viewModel: FilmViewModel, authViewModel: AuthViewModel) {
     val navController = rememberNavController()
+
+    val isUserLoggedIn by authViewModel.isUserLoggedIn.collectAsState()
+
+    val startDestination = if (isUserLoggedIn) {"list"} else {"login"}
+
 
     NavHost(
         navController = navController,
-        startDestination = "list"
+        startDestination = startDestination
     ) {
+        composable("login") {
+            LoginScreen(
+                authViewModel = authViewModel,
+                onLoginSuccess = {
+                    viewModel.listenToFilms()
+
+                    navController.navigate("list") {
+                        popUpTo("login") {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+        }
         composable("list") {
             FilmListScreen(
                 navController = navController,
-                viewModel = viewModel
+                viewModel = viewModel,
+                authViewModel = authViewModel
+
             )
         }
 //Contiene estado de la navegacion actual. // ejercico 17. Cambiamos para pillar el id del film en lugar del nombr
